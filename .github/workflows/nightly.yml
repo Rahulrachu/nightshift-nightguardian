@@ -1,0 +1,41 @@
+name: Nightly shift
+# A team can leave NightGuardian running: this starts one dry Omega cycle
+# every night (00:00 IST) and on demand. No secrets needed for the dry
+# cycle — SonarWatch reads the public SonarQube API, Fixer logs
+# tirion_unavailable without a provider, approval parks for a human,
+# and nothing auto-applies or auto-merges.
+on:
+  schedule:
+    - cron: '30 18 * * *' # 00:00 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nightly-shift
+  cancel-in-progress: false
+jobs:
+  shift:
+    name: One dry Omega cycle + judge test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run judge
+      - name: One dry Omega cycle (parks at human approval)
+        run: npm run omega-cycle
+      - name: Morning report
+        run: npm run report
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightguardian-morning-report
+          path: |
+            runs/morning-report.md
+            runs/report.json
+            runs/omega-cycle-evidence.json
+          if-no-files-found: ignore
