@@ -8,7 +8,15 @@ const runsDir = resolve('runs');
 const requested = process.argv[2] ?? 'runs/audit.jsonl';
 const file = resolve(requested);
 const rel = relative(runsDir, file);
-if (!rel || rel.startsWith('..' + sep) || rel === '..' || !basename(file).endsWith('.jsonl')) {
+// Only allow .jsonl files directly inside or under runs/, block traversal
+if (
+  !rel ||
+  rel.startsWith('..' + sep) || rel === '..' || // prevents escaping runs/
+  rel.startsWith(sep) || // no absolute paths
+  /[\\/]{2,}/.test(rel) || // no double slash or backslash
+  rel.includes('..') || // no explicit traversal inside path
+  !basename(file).endsWith('.jsonl')
+) {
   console.error('refusing log path outside runs/ or not a .jsonl file');
   process.exit(1);
 }
