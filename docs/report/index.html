@@ -27,7 +27,20 @@ a{color:inherit}li{margin:6px 0}
 </div>
 <h2>Needs you</h2><div class="card">Nothing waiting.</div>
 <h2>Tirion fixes</h2><div class="card"><p>No Fixer attempts in the last cycle. Tirion had no model provider configured tonight; the Fixer logs tirion_unavailable and skips.</p></div>
-<h2>What each agent did</h2><div class="card"><table><tr><td><strong>TestMedic</strong></td><td>no action needed</td></tr><tr><td><strong>SecWatch</strong></td><td>clean scan, no action</td></tr><tr><td><strong>DocSmith</strong></td><td>all exports documented</td></tr><tr><td><strong>Reporter</strong></td><td>morning report updated, approval queue held for human</td></tr></table></div>
+<h2>What each agent did</h2><div class="card"><table>
+<thead>
+<tr>
+  <th scope="col">Agent</th>
+  <th scope="col">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">TestMedic</th><td>no action needed</td></tr>
+<tr><th scope="row">SecWatch</th><td>clean scan, no action</td></tr>
+<tr><th scope="row">DocSmith</th><td>all exports documented</td></tr>
+<tr><th scope="row">Reporter</th><td>morning report updated, approval queue held for human</td></tr>
+</tbody>
+</table></div>
 <h2>Pull the plug</h2><div class="card"><p>23/12/2026, 7:46:07 pm — sigterm_checkpoint at cycle 25</p><p>Demo: killed after sonarwatch, resumed at fixer, repeated steps 0.</p></div>
 <h2>What went wrong</h2><div class="card"><ul><li>Tirion CLI is installed but no model provider was configured tonight, so no verified Tirion session or Tirion-authored fix is claimed; the Fixer logs tirion_unavailable and skips.</li><li>Omega steps are tool steps (no model key), so no LLM agent step is claimed.</li><li>The 6-hour log from 2026-12-23 17:12 IST ran on the previous version; Tirion-in-the-loop (Fixer step) was added after it started.</li><li>Morning shift 2026-12-23 stopped early after 9 cycles; partial log preserved in runs/audit-partial-morning.jsonl.</li></ul></div>
 <h2>Evidence</h2><div class="card"><p><a href="https://github.com/Rahulrachu/nightshift-nightguardian">GitHub repo</a> · <a href="https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian">SonarQube Cloud</a> · <code>runs/audit.jsonl</code> · <code>runs/morning-report.md</code></p></div>
