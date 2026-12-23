@@ -5,21 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, relative, sep, basename } from 'node:path';
 import { scanText } from '../src/agents.mjs';
 const runsDir = resolve('runs');
-const requested = process.argv[2] ?? 'runs/audit.jsonl';
-const file = resolve(requested);
-const rel = relative(runsDir, file);
-// Only allow .jsonl files directly inside or under runs/, block traversal
-if (
-  !rel ||
-  rel.startsWith('..' + sep) || rel === '..' || // prevents escaping runs/
-  rel.startsWith(sep) || // no absolute paths
-  /[\\/]{2,}/.test(rel) || // no double slash or backslash
-  rel.includes('..') || // no explicit traversal inside path
-  !basename(file).endsWith('.jsonl')
-) {
-  console.error('refusing log path outside runs/ or not a .jsonl file');
-  process.exit(1);
-}
+const file = resolve('runs/audit.jsonl');
 const lines = readFileSync(file, 'utf8').trim().split('\n').filter(Boolean);
 const events = lines.map((l, i) => { try { return JSON.parse(l); } catch { console.error(`line ${i + 1}: invalid JSON`); process.exit(1); } });
 let lastTs = 0, lastCycle = 0, cycles = 0, errors = 0;

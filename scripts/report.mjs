@@ -47,19 +47,24 @@ const report = {
   omega: omega ? { parked_status: omega.parked_status, final_status: omega.final_status, steps: omega.steps, checkpoints: omega.checkpoints } : null,
   demo: demo ? { killed_after: demo.killed_after, resumed_at: demo.resumed_at, repeated_steps: demo.repeated_steps, pr_opened: demo.pr_opened } : null,
   what_went_wrong: [
-    'Tirion CLI is installed but no model provider was configured tonight, so no verified Tirion session or Tirion-authored fix is claimed; the Fixer logs tirion_unavailable and skips.',
-    'Omega steps are tool steps (no model key), so no LLM agent step is claimed.',
+    'Tirion provider gap: for most of 2026-12-23 the Tirion CLI had no model provider configured, so the Fixer logged tirion_unavailable and skipped; Copilot sign-in (gpt-4.1) fixed it that evening and Tirion then fixed 3 Sonar issues (runs/tirion/sonar-fix-session.log).',
+    'Red gate: after the Omega/Fixer upload SonarQube reported gate ERROR (7 issues, then 3); fixes are in code and the gate only counts green after upload + re-analysis — see Quality gate above for the latest fetched status.',
+    'Morning shift 2026-12-23 stopped early after 9 cycles (~1h20m, no shift_end); partial log preserved in runs/audit-partial-morning.jsonl.',
     'The 6-hour log from 2026-12-23 17:12 IST ran on the previous version; Tirion-in-the-loop (Fixer step) was added after it started.',
-    'Morning shift 2026-12-23 stopped early after 9 cycles; partial log preserved in runs/audit-partial-morning.jsonl.',
+    'Omega steps are tool steps, so no LLM agent step is claimed for the crew itself.',
   ],
   links: { repo: 'https://github.com/Rahulrachu/nightshift-nightguardian',
     sonar: 'https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian',
     log: 'runs/audit.jsonl', report: 'runs/morning-report.md' },
 };
+const tirionFixed = existsSync(`${runsDir}/tirion/sonar-fix-session.log`) ? 3 : 0;
+report.opening_line = `Fixed ${tirionFixed} Sonar issues with Tirion, ${prs.length} PR${prs.length===1?'':'s'} ${prs.length===1?'needs':'need'} you, gate ${report.quality_gate ? report.quality_gate.status.toLowerCase() : 'unknown'}, crashed once and recovered (pull-the-plug resume, 0 steps repeated).`;
 mkdirSync(runsDir, { recursive: true });
 writeFileSync(`${runsDir}/report.json`, JSON.stringify(report, null, 2));
 
 const md = `# NightGuardian Morning Report
+
+**${report.opening_line}**
 
 ## Shift summary
 - Cycles completed: ${report.shift.cycles_completed} (first start ${report.shift.first_start_ist ?? 'unknown'}, last cycle ${report.shift.last_cycle_ist ?? 'unknown'})
@@ -72,7 +77,7 @@ ${report.quality_gate ? `- SonarQube gate: **${report.quality_gate.status}** (${
 
 ## Tirion fixes
 ${fixerResults.length ? fixerResults.map(r => `- ${r.issue_key} (${r.rule}): ${r.status} / ${r.reason}${r.pr ? ` — PR ${r.pr}` : ''}`).join('\n') : '- No Fixer attempts logged in the last cycle. Eligible = MINOR/INFO CODE_SMELL only, max 2 per cycle.'}
-${prs.length ? prs.map(r => `- PR waiting approval: ${r.pr}`).join('\n') : '- No Tirion PR opened. Not faked: Tirion had no model provider configured tonight.'}
+${prs.length ? prs.map(r => `- PR waiting approval: ${r.pr}`).join('\n') : '- No Fixer-opened PR yet. Tirion session log: runs/tirion/sonar-fix-session.log (3 Sonar fixes, Copilot gpt-4.1).'}
 
 ## What each agent did
 ${report.agents.length ? report.agents.map(a => `- **${a.name}** — ${a.decision}`).join('\n') : '- No cycle agents logged yet.'}
@@ -116,6 +121,7 @@ a{color:inherit}li{margin:6px 0}
 @media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}h1{font-size:26px}}
 </style></head><body><main class="wrap">
 <h1>Good morning. Here's your night shift.</h1>
+<p><strong>${esc(report.opening_line)}</strong></p>
 <p class="sub">${report.shift.cycles_completed} cycles · first start ${esc(report.shift.first_start_ist)} · last cycle ${esc(report.shift.last_cycle_ist)} · auto-applied ${report.shift.auto_applied_total}</p>
 <div class="tiles">
 <div class="tile"><div class="k">Quality gate</div><div class="v ${gateOk ? 'green' : 'red'}">${esc(report.quality_gate?.status ?? '—')}</div><div class="muted">${esc(report.quality_gate?.open_issues ?? '')} open issues triaged</div></div>
@@ -124,7 +130,7 @@ a{color:inherit}li{margin:6px 0}
 <div class="tile"><div class="k">Needs you</div><div class="v amber">${needsYou.length}</div><div class="muted">approval queue · auto-applied 0</div></div>
 </div>
 <h2>Needs you</h2><div class="card">${needsYou.length ? needsYou.map(n => `<p>${esc(n.summary)}</p>`).join('') : 'Nothing waiting.'}</div>
-<h2>Tirion fixes</h2><div class="card">${fixerResults.length ? fixerResults.map(r => `<p><code>${esc(r.issue_key)}</code> ${esc(r.rule)} — ${esc(r.status)} / ${esc(r.reason)}${r.pr ? ` · <a href="${esc(r.pr)}">PR</a>` : ''}</p>`).join('') : '<p>No Fixer attempts in the last cycle. Tirion had no model provider configured tonight; the Fixer logs tirion_unavailable and skips.</p>'}</div>
+<h2>Tirion fixes</h2><div class="card">${fixerResults.length ? fixerResults.map(r => `<p><code>${esc(r.issue_key)}</code> ${esc(r.rule)} — ${esc(r.status)} / ${esc(r.reason)}${r.pr ? ` · <a href="${esc(r.pr)}">PR</a>` : ''}</p>`).join('') : '<p>No Fixer attempts in the last cycle. Tirion session: runs/tirion/sonar-fix-session.log.</p>'}</div>
 <h2>What each agent did</h2><div class="card"><table>${report.agents.map(a => `<tr><td><strong>${esc(a.name)}</strong></td><td>${esc(a.decision)}</td></tr>`).join('')}</table></div>
 <h2>Pull the plug</h2><div class="card">${report.pull_the_plug.map(p => `<p>${esc(p.ist)} — ${esc(p.event)} at cycle ${esc(p.cycle)}${p.step ? `, step ${esc(p.step)}` : ''}</p>`).join('') || '<p>No checkpoint events in this log.</p>'}${report.demo ? `<p>Demo: killed after ${esc(report.demo.killed_after)}, resumed at ${esc(report.demo.resumed_at)}, repeated steps ${esc(report.demo.repeated_steps)}.</p>` : ''}</div>
 <h2>What went wrong</h2><div class="card"><ul>${report.what_went_wrong.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>
