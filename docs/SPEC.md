@@ -8,7 +8,7 @@ auto-applied changes they did not review.
 ## Architecture
 - Timer loop (src/run.mjs): 10-min cycles, checkpoint resume, STOP/SIGTERM.
 - Omega workflow (src/omega-adapter.mjs): scan -> secwatch -> sonarwatch ->
-  docsmith -> verify -> approve (parks) -> report. Tool steps execute real
+  fixer -> verify -> approve (parks) -> report. Tool steps execute real
   agents; checkpoints write-through to runs/omega-checkpoint.json.
 - Agents: TestMedic (flaky vs real, failing names), SecWatch (13 patterns +
   entropy, redacted, line numbers), SonarWatch (live SonarQube Cloud read,
@@ -22,7 +22,7 @@ auto-applied changes they did not review.
 - Dashboard (dashboard/index.html): live agent cards, replay scrubber over
   runs/audit.jsonl, honest-limits panel. npm run dashboard.
 - Demo (docs/DEMO_SCRIPT.md): dashboard hero, replay, pull-the-plug,
-  Omega approval park, Sonar triage, 34/34 tests, safety close.
+  Omega approval park, Sonar triage, 41/41 tests, safety close.
 
 ## Safety invariants
 auto_applied = 0 in every cycle (verified by scripts/verify-log.mjs);
