@@ -1,0 +1,25 @@
+name: SonarQube Quality Gate
+# Analysis runs via SonarQube Cloud Automatic Analysis on push (verified:
+# gate PASSED on main). This workflow enforces the gate in CI: it fails if
+# the quality gate is not OK, so nothing merges on a red gate. It reads the
+# public SonarQube Cloud API, so no token secret is required.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: sonar-gate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality-gate:
+    name: SonarQube quality gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enforce quality gate (fail if not OK)
+        run: node scripts/gate-check.mjs
