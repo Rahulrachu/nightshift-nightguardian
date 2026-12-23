@@ -12,11 +12,11 @@
 
 | Cycles | Auto-applied | Tests | SonarQube gate |
 |---|---|---|---|
-| 35+ logged, 10-min cycles | **0** in every cycle | **31/31 passing** | **Passed** (Sonar way, main) |
+| 35+ logged, 10-min cycles | **0** in every cycle | **34/34 passing** | See honest status below |
 
 ```bash
 npm run dashboard   # live dashboard at http://localhost:8790 — reads runs/audit.jsonl
-npm test            # 31 tests
+npm test            # 34 tests
 npm run shift       # unattended shift, 10-minute cycles
 ```
 
@@ -33,7 +33,7 @@ Node >= 22.18.
 
 ```bash
 npm install        # @future-agi/omega-core, omega-sdk, omega-memory
-npm test           # 31 tests
+npm test           # 34 tests
 npm run shift      # unattended shift, 10-minute cycles (default 6.5h; --hours=6 for 6h)
 npm run pull-the-plug
 npm run omega-cycle            # real Omega workflow cycle, parks at approval
@@ -63,13 +63,18 @@ The 6-hour timer loop (`src/run.mjs`) schedules cycles and checkpoints to
 SonarWatch reads the public SonarQube Cloud API every cycle
 (`src/sonar.mjs`): quality-gate status + open issues, triaged with explained
 priority scores (severity + type + effort), listed in the morning report.
-Verified 2026-12-23: gate **PASSED**, 4 open issues triaged (top: missing
-lock file, priority 75 — lock file now committed; `Number.parseFloat/parseInt`
-fixed in code). Each cycle writes `runs/tirion-handoff.json`: one precise fix
+Honest status 2026-12-23 evening: after the latest upload SonarQube reported
+gate **ERROR** with 7 open issues (S9383 promise handling, S8707 path
+traversal, 3x S8786 regex backtracking, 2x S5145 log injection). All 7 are
+fixed in code (void+catch tick, runs/-only log path validation, linear-scan
+parsers replacing the flagged regexes, allowlisted/numeric-only console
+output) with regression tests — 34/34 passing locally. The gate only counts
+as passed again once this code is uploaded and SonarQube re-analyses main;
+until then we do not claim a green gate. Each cycle writes `runs/tirion-handoff.json`: one precise fix
 task per issue for **Tirion** (Sonar's coding agent), with the merge rule
 *no change merges until the quality gate passes again*. Honest scope: we did
 not capture a verified Tirion session, so we do not claim one — the packet,
-the live Sonar read, and the passed gate are the verified evidence.
+the live Sonar read and the triage evidence are the verified evidence.
 Run it: `npm run sonar`.
 
 ## Run history — honest status
