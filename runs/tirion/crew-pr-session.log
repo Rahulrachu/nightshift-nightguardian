@@ -1,0 +1,15 @@
+
+--- crew-pr DocSmith->Tirion 2026-12-23 22:29:58 IST ---
+tirion: session sess_99d238582c57dff3
+tool: read_slice, src/fixer.mjs
+tool: apply_patch, src/fixer.mjs
+tool: shell, npm test
+The following JSDoc doc comments have been added to src/fixer.mjs for the four previously undocumented exports—MAX_FIXES_PER_CYCLE, MAX_CHANGED_LINES, RULE_ALLOWLIST, and isAllowlistedRule. npm test ran with all tests passing.
+
+- MAX_FIXES_PER_CYCLE: Maximum number of fixes Fixer may hand to Tirion per cycle (2).
+- MAX_CHANGED_LINES: Maximum allowed changed lines for a single fix (40); larger fixes are skipped for safety.
+- RULE_ALLOWLIST: Frozen allowlist of rule keys for unattended fixes; only eligible rules are included.
+- isAllowlistedRule: Checks if a Sonar rule is in the allowlist (default is RULE_ALLOWLIST).
+
+No logic was changed, no other files were edited, and no suppressions were introduced. The repository remains fully tested and passing.
+tirion: completed in 14s, 3 tool calls, 1 file, gpt-4.1, 35,691 input and 679 output tokens, $0.00, session sess_99d238582c57dff3
