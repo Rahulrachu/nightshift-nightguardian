@@ -1,6 +1,7 @@
 // Fixer: the only crew member allowed to hand a code change to Tirion
 // (Sonar's coding agent). Safety contract, in order:
-//   1. Only MINOR/INFO CODE_SMELL issues, max 2 per cycle.
+//   1. Only MINOR/INFO CODE_SMELL issues on the rule allowlist, max 2/cycle,
+//      max 40 changed lines per fix (larger skipped + logged + rolled back).
 //   2. Branch nightguardian/<issue_key>; Tirion runs headless with a
 //      10-minute timeout, output captured to runs/tirion/<issue_key>.log.
 //   3. npm test must pass or the branch is discarded ("tests_failed").
@@ -17,25 +18,52 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fetchSonar, SONAR_PROJECT, SONAR_ORG } from './sonar.mjs';
 
-// Hard cap on Tirion fixes attempted in one cycle.
-export const MAX_FIXES_PER_CYCLE = 2;
+// Guardrails config: the only rules Fixer may hand to Tirion unattended,
+// hard cap per cycle, and max changed lines per fix (larger = skip+log).
+export const GUARDRAILS = Object.freeze({
+  maxFixesPerCycle: 2,
+  maxChangedLines: 40,
+  ruleAllowlist: Object.freeze([
+    'javascript:S1481','javascript:S1854','javascript:S1128','javascript:S6606',
+    'javascript:S6594','javascript:S2486','javascript:S125','javascript:S1135',
+    'javascript:S1066','javascript:S1871','javascript:S6598','javascript:S2137',
+    'typescript:S1481','typescript:S1854','typescript:S1128','typescript:S6606',
+    'Web:S5256','Web:InputWithoutLabelCheck','css:S4649','css:S4666',
+  ]),
+});
+export const MAX_FIXES_PER_CYCLE = GUARDRAILS.maxFixesPerCycle;
+export const MAX_CHANGED_LINES = GUARDRAILS.maxChangedLines;
+export const RULE_ALLOWLIST = GUARDRAILS.ruleAllowlist;
+export function isAllowlistedRule(rule, allowlist = RULE_ALLOWLIST) {
+  return allowlist.includes(rule);
+}
+// Changed lines from `git diff --numstat` output (added+deleted).
+export function countChangedLines(numstat) {
+  let total = 0;
+  for (const line of String(numstat ?? '').split('\n')) {
+    const m = line.match(/^(\d+|-)[ \t]+(\d+|-)[ \t]+/);
+    if (m) total += (m[1]==='-'?0:+m[1]) + (m[2]==='-'?0:+m[2]);
+  }
+  return total;
+}
 // Headless Tirion timeout (10 minutes).
 export const TIRION_TIMEOUT_MS = 600_000;
 // Sonar gate poll budget after push (8 minutes).
 export const GATE_POLL_MS = 480_000;
 
 // Only low-risk issues are eligible for an unattended Tirion fix.
-export function isEligibleIssue(issue) {
+export function isEligibleIssue(issue, allowlist = RULE_ALLOWLIST) {
   return Boolean(issue)
     && (issue.severity === 'MINOR' || issue.severity === 'INFO')
-    && issue.type === 'CODE_SMELL';
+    && issue.type === 'CODE_SMELL'
+    && isAllowlistedRule(issue.rule, allowlist);
 }
 
 // Pick at most MAX_FIXES_PER_CYCLE eligible tasks from triaged issues.
 // Tasks carry the exact prompt Tirion receives; ineligible issues are
 // reported with the reason they were skipped, never silently dropped.
 export function selectFixTasks(triaged, limit = MAX_FIXES_PER_CYCLE) {
-  const eligible = (triaged ?? []).filter(isEligibleIssue);
+  const eligible = (triaged ?? []).filter(i => isEligibleIssue(i));
   const tasks = eligible.slice(0, limit).map(i => ({
     issue_key: i.key, rule: i.rule, severity: i.severity, type: i.type,
     file: i.file, line: i.line ?? null,
@@ -43,7 +71,7 @@ export function selectFixTasks(triaged, limit = MAX_FIXES_PER_CYCLE) {
       + 'Make the smallest safe change, keep npm test passing, no suppressions, do not weaken the quality gate.',
   }));
   const skipped = (triaged ?? []).filter(i => !isEligibleIssue(i))
-    .map(i => ({ issue_key: i.key, rule: i.rule, reason: `not eligible: ${i.severity}/${i.type} (only MINOR/INFO CODE_SMELL)` }));
+    .map(i => ({ issue_key: i.key, rule: i.rule, reason: `not eligible: ${i.severity}/${i.type}/${i.rule} (only MINOR/INFO CODE_SMELL on rule allowlist)` }));
   for (const i of eligible.slice(limit)) {
     skipped.push({ issue_key: i.key, rule: i.rule, reason: `over per-cycle cap of ${limit}` });
   }
@@ -103,11 +131,15 @@ export async function runFixer(task, deps = {}) {
 
   const git = deps.git ?? ((args) => exec('git', args, { cwd, encoding: 'utf8', timeout: 120_000 }));
   let branched = false;
-  const dropBranch = () => {
+  let pushed = false;
+  // Auto-rollback: delete local (and pushed remote) branch, log why.
+  const dropBranch = (reason = 'rollback') => {
     if (!branched) return;
     try { git(['checkout', deps.baseBranch ?? 'main']); } catch { /* best effort */ }
     try { git(['branch', '-D', branch]); } catch { /* best effort */ }
-    branched = false;
+    if (pushed) { try { git(['push', 'origin', '--delete', branch]); } catch { /* best effort */ } }
+    log({ agent: 'Fixer', action: 'auto_rollback', result: 'branch_deleted', reason, issue_key: task.issue_key, branch, auto_applied: 0 });
+    branched = false; pushed = false;
   };
   try {
     git(['checkout', '-b', branch]);
@@ -126,7 +158,7 @@ export async function runFixer(task, deps = {}) {
   } catch (e) {
     tirionOut = `${e?.stdout ?? ''}${e?.stderr ?? ''}${e?.message ?? ''}`;
     writeFileSync(logPath, tirionOut);
-    dropBranch();
+    dropBranch('tirion_unavailable');
     // No provider configured is an availability problem, not a fix failure.
     if (/no provider is configured|provider.*not configured/i.test(tirionOut)) {
       return done('skipped', 'tirion_unavailable', { detail: 'tirion installed but no model provider configured', log: logPath });
@@ -135,15 +167,24 @@ export async function runFixer(task, deps = {}) {
   }
   writeFileSync(logPath, String(tirionOut ?? ''));
   if (/no provider is configured/i.test(String(tirionOut))) {
-    dropBranch();
+    dropBranch('tirion_unavailable');
     return done('skipped', 'tirion_unavailable', { detail: 'tirion installed but no model provider configured', log: logPath });
+  }
+
+  // Guardrail: a fix larger than MAX_CHANGED_LINES is skipped + rolled back.
+  let changedLines = 0;
+  try { changedLines = countChangedLines(git(['diff', '--numstat', 'HEAD'])); } catch { changedLines = 0; }
+  result.changed_lines = changedLines;
+  if (changedLines > (deps.maxChangedLines ?? MAX_CHANGED_LINES)) {
+    dropBranch('diff_too_large');
+    return done('skipped', 'diff_too_large', { changed_lines: changedLines, max_changed_lines: deps.maxChangedLines ?? MAX_CHANGED_LINES, log: logPath });
   }
 
   // Tests gate the change before anything is pushed.
   try {
     exec('npm', ['test'], { cwd, encoding: 'utf8', timeout: 300_000 });
   } catch {
-    dropBranch();
+    dropBranch('tests_failed');
     return done('failed', 'tests_failed', { log: logPath });
   }
 
@@ -151,16 +192,16 @@ export async function runFixer(task, deps = {}) {
   try {
     git(['add', '-A']);
     git(['commit', '-m', `fix(sonar): ${task.rule} ${task.file} [Tirion]`]);
-    git(['push', '-u', 'origin', branch]);
+    git(['push', '-u', 'origin', branch]); pushed = true;
   } catch (e) {
-    dropBranch();
+    dropBranch('push_failed');
     return done('failed', 'push_failed', { detail: String(e?.message ?? e).split('\n')[0], log: logPath });
   }
 
   // The quality gate decides whether a PR may open. Never merge.
   const gate = await pollGate(branch, deps);
   if (!gate.ok) {
-    dropBranch();
+    dropBranch('gate_failed');
     return done('failed', 'gate_failed', { gate: gate.gate, log: logPath });
   }
   let prUrl = null;
