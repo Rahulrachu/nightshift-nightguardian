@@ -1,33 +1,50 @@
 {
-  "fetched_at": "2026-12-23T15:56:53.249Z",
-  "gate": "OK",
-  "total": 4,
+  "fetched_at": "2026-12-23T16:10:59.147Z",
+  "gate": "ERROR",
+  "total": 7,
   "triaged": [
     {
-      "key": "AaKhZrM9vdg4iIuxBBOv",
-      "rule": "text:S8564",
+      "key": "AaKjp7zKGbl5SUGbXHzI",
+      "rule": "javascript:S9383",
       "severity": "MAJOR",
-      "type": "VULNERABILITY",
-      "file": "package.json",
-      "line": null,
-      "message": "Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bun.lockb, pnpm-lock.yaml or yarn.lock) is missing.",
+      "type": "BUG",
+      "file": "src/run.mjs",
+      "line": 89,
+      "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
       "effort": "5min",
-      "priority": 75,
+      "priority": 73,
       "reasons": [
         "severity MAJOR base 60",
-        "+10 type VULNERABILITY",
+        "+8 type BUG",
         "+5 quick fix (<=10min)"
       ],
       "action": "queue-for-human-approval",
       "auto_applied": false
     },
     {
-      "key": "AaKixzSFXm27Fq3VeNc1",
+      "key": "AaKjqFnULMAUlUmGX-Sk",
+      "rule": "jssecurity:S8707",
+      "severity": "MAJOR",
+      "type": "VULNERABILITY",
+      "file": "scripts/verify-log.mjs",
+      "line": 6,
+      "message": "Path Traversal via faulty LLM-supplied CLI arguments",
+      "effort": "30min",
+      "priority": 70,
+      "reasons": [
+        "severity MAJOR base 60",
+        "+10 type VULNERABILITY"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    },
+    {
+      "key": "AaKjp7yQGbl5SUGbXHzF",
       "rule": "javascript:S8786",
       "severity": "MAJOR",
       "type": "CODE_SMELL",
-      "file": "src/run.mjs",
-      "line": 34,
+      "file": "src/reasoning.mjs",
+      "line": 90,
       "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
       "effort": "20min",
       "priority": 60,
@@ -38,35 +55,67 @@
       "auto_applied": false
     },
     {
-      "key": "AaKixzSFXm27Fq3VeNc0",
-      "rule": "javascript:S7773",
-      "severity": "MINOR",
+      "key": "AaKjp7y9Gbl5SUGbXHzG",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
       "type": "CODE_SMELL",
-      "file": "src/run.mjs",
-      "line": 5,
-      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
-      "effort": "2min",
-      "priority": 40,
+      "file": "src/sonar.mjs",
+      "line": 65,
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "priority": 60,
       "reasons": [
-        "severity MINOR base 35",
-        "+5 quick fix (<=10min)"
+        "severity MAJOR base 60"
       ],
       "action": "queue-for-human-approval",
       "auto_applied": false
     },
     {
-      "key": "AaKhZrMcvdg4iIuxBBOu",
-      "rule": "javascript:S7773",
-      "severity": "MINOR",
+      "key": "AaKjp7y9Gbl5SUGbXHzH",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
       "type": "CODE_SMELL",
-      "file": "src/run.mjs",
+      "file": "src/sonar.mjs",
+      "line": 65,
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "priority": 60,
+      "reasons": [
+        "severity MAJOR base 60"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    },
+    {
+      "key": "AaKjqFn9LMAUlUmGX-Sl",
+      "rule": "jssecurity:S5145",
+      "severity": "MINOR",
+      "type": "VULNERABILITY",
+      "file": "scripts/gate-check.mjs",
       "line": 6,
-      "message": "Prefer `Number.parseInt` over `parseInt`.",
-      "effort": "2min",
-      "priority": 40,
+      "message": "Log Injection via unsanitized user input",
+      "effort": "30min",
+      "priority": 45,
       "reasons": [
         "severity MINOR base 35",
-        "+5 quick fix (<=10min)"
+        "+10 type VULNERABILITY"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    },
+    {
+      "key": "AaKjqFoBLMAUlUmGX-Sm",
+      "rule": "jssecurity:S5145",
+      "severity": "MINOR",
+      "type": "VULNERABILITY",
+      "file": "scripts/sonar-report.mjs",
+      "line": 6,
+      "message": "Log Injection via unsanitized user input",
+      "effort": "30min",
+      "priority": 45,
+      "reasons": [
+        "severity MINOR base 35",
+        "+10 type VULNERABILITY"
       ],
       "action": "queue-for-human-approval",
       "auto_applied": false

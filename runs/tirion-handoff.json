@@ -1,43 +1,70 @@
 {
-  "generated_at": "2026-12-23T15:56:53.251Z",
+  "generated_at": "2026-12-23T16:10:59.149Z",
   "target": "Tirion (Sonar coding agent) - human hands this packet over after approval",
   "merge_rule": "No change merges until SonarQube quality gate passes on the new analysis.",
-  "gate_at_generation": "OK",
+  "gate_at_generation": "ERROR",
   "tasks": [
     {
-      "issue_key": "AaKhZrM9vdg4iIuxBBOv",
-      "rule": "text:S8564",
-      "file": "package.json",
-      "line": null,
-      "priority": 75,
-      "prompt": "Fix SonarQube issue text:S8564 in package.json: \"Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bun.lockb, pnpm-lock.yaml or yarn.lock) is missing.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "issue_key": "AaKjp7zKGbl5SUGbXHzI",
+      "rule": "javascript:S9383",
+      "file": "src/run.mjs",
+      "line": 89,
+      "priority": 73,
+      "prompt": "Fix SonarQube issue javascript:S9383 in src/run.mjs line 89: \"Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
       "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
     },
     {
-      "issue_key": "AaKixzSFXm27Fq3VeNc1",
-      "rule": "javascript:S8786",
-      "file": "src/run.mjs",
-      "line": 34,
-      "priority": 60,
-      "prompt": "Fix SonarQube issue javascript:S8786 in src/run.mjs line 34: \"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
-      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
-    },
-    {
-      "issue_key": "AaKixzSFXm27Fq3VeNc0",
-      "rule": "javascript:S7773",
-      "file": "src/run.mjs",
-      "line": 5,
-      "priority": 40,
-      "prompt": "Fix SonarQube issue javascript:S7773 in src/run.mjs line 5: \"Prefer `Number.parseFloat` over `parseFloat`.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
-      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
-    },
-    {
-      "issue_key": "AaKhZrMcvdg4iIuxBBOu",
-      "rule": "javascript:S7773",
-      "file": "src/run.mjs",
+      "issue_key": "AaKjqFnULMAUlUmGX-Sk",
+      "rule": "jssecurity:S8707",
+      "file": "scripts/verify-log.mjs",
       "line": 6,
-      "priority": 40,
-      "prompt": "Fix SonarQube issue javascript:S7773 in src/run.mjs line 6: \"Prefer `Number.parseInt` over `parseInt`.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "priority": 70,
+      "prompt": "Fix SonarQube issue jssecurity:S8707 in scripts/verify-log.mjs line 6: \"Path Traversal via faulty LLM-supplied CLI arguments\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
+    },
+    {
+      "issue_key": "AaKjp7yQGbl5SUGbXHzF",
+      "rule": "javascript:S8786",
+      "file": "src/reasoning.mjs",
+      "line": 90,
+      "priority": 60,
+      "prompt": "Fix SonarQube issue javascript:S8786 in src/reasoning.mjs line 90: \"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
+    },
+    {
+      "issue_key": "AaKjp7y9Gbl5SUGbXHzG",
+      "rule": "javascript:S8786",
+      "file": "src/sonar.mjs",
+      "line": 65,
+      "priority": 60,
+      "prompt": "Fix SonarQube issue javascript:S8786 in src/sonar.mjs line 65: \"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
+    },
+    {
+      "issue_key": "AaKjp7y9Gbl5SUGbXHzH",
+      "rule": "javascript:S8786",
+      "file": "src/sonar.mjs",
+      "line": 65,
+      "priority": 60,
+      "prompt": "Fix SonarQube issue javascript:S8786 in src/sonar.mjs line 65: \"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
+    },
+    {
+      "issue_key": "AaKjqFn9LMAUlUmGX-Sl",
+      "rule": "jssecurity:S5145",
+      "file": "scripts/gate-check.mjs",
+      "line": 6,
+      "priority": 45,
+      "prompt": "Fix SonarQube issue jssecurity:S5145 in scripts/gate-check.mjs line 6: \"Log Injection via unsanitized user input\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
+      "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
+    },
+    {
+      "issue_key": "AaKjqFoBLMAUlUmGX-Sm",
+      "rule": "jssecurity:S5145",
+      "file": "scripts/sonar-report.mjs",
+      "line": 6,
+      "priority": 45,
+      "prompt": "Fix SonarQube issue jssecurity:S5145 in scripts/sonar-report.mjs line 6: \"Log Injection via unsanitized user input\". Make the smallest safe change, keep tests green, do not weaken the quality gate.",
       "verify": "Re-run SonarQube analysis; quality gate must pass before merge."
     }
   ]
