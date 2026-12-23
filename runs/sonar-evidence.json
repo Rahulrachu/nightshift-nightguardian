@@ -1,0 +1,75 @@
+{
+  "fetched_at": "2026-12-23T15:56:53.249Z",
+  "gate": "OK",
+  "total": 4,
+  "triaged": [
+    {
+      "key": "AaKhZrM9vdg4iIuxBBOv",
+      "rule": "text:S8564",
+      "severity": "MAJOR",
+      "type": "VULNERABILITY",
+      "file": "package.json",
+      "line": null,
+      "message": "Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bun.lockb, pnpm-lock.yaml or yarn.lock) is missing.",
+      "effort": "5min",
+      "priority": 75,
+      "reasons": [
+        "severity MAJOR base 60",
+        "+10 type VULNERABILITY",
+        "+5 quick fix (<=10min)"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    },
+    {
+      "key": "AaKixzSFXm27Fq3VeNc1",
+      "rule": "javascript:S8786",
+      "severity": "MAJOR",
+      "type": "CODE_SMELL",
+      "file": "src/run.mjs",
+      "line": 34,
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "priority": 60,
+      "reasons": [
+        "severity MAJOR base 60"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    },
+    {
+      "key": "AaKixzSFXm27Fq3VeNc0",
+      "rule": "javascript:S7773",
+      "severity": "MINOR",
+      "type": "CODE_SMELL",
+      "file": "src/run.mjs",
+      "line": 5,
+      "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+      "effort": "2min",
+      "priority": 40,
+      "reasons": [
+        "severity MINOR base 35",
+        "+5 quick fix (<=10min)"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    },
+    {
+      "key": "AaKhZrMcvdg4iIuxBBOu",
+      "rule": "javascript:S7773",
+      "severity": "MINOR",
+      "type": "CODE_SMELL",
+      "file": "src/run.mjs",
+      "line": 6,
+      "message": "Prefer `Number.parseInt` over `parseInt`.",
+      "effort": "2min",
+      "priority": 40,
+      "reasons": [
+        "severity MINOR base 35",
+        "+5 quick fix (<=10min)"
+      ],
+      "action": "queue-for-human-approval",
+      "auto_applied": false
+    }
+  ]
+}
