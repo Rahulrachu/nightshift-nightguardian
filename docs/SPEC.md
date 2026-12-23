@@ -22,7 +22,7 @@ auto-applied changes they did not review.
 - Dashboard (dashboard/index.html): live agent cards, replay scrubber over
   runs/audit.jsonl, honest-limits panel. npm run dashboard.
 - Demo (docs/DEMO_SCRIPT.md): dashboard hero, replay, pull-the-plug,
-  Omega approval park, Sonar triage, 31/31 tests, safety close.
+  Omega approval park, Sonar triage, 34/34 tests, safety close.
 
 ## Safety invariants
 auto_applied = 0 in every cycle (verified by scripts/verify-log.mjs);
