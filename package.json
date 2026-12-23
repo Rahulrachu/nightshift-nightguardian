@@ -1,1 +1,26 @@
-{"name":"nightguardian-omega","version":"1.0.0","type":"module","private":false,"license":"MIT","engines":{"node":">=22.18"},"scripts":{"start":"node src/run.mjs","shift":"node src/run.mjs --hours 6.5","test":"node --test tests/agents.test.mjs","pull-the-plug":"node scripts/pull-the-plug.mjs"},"dependencies":{"@future-agi/omega-core":"latest","@future-agi/omega-sdk":"latest","@future-agi/omega-memory":"latest"}}
+{
+  "name": "nightguardian-omega",
+  "version": "1.0.0",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/run.mjs",
+    "shift": "node src/run.mjs --hours 6.5",
+    "test": "node --test tests/agents.test.mjs",
+    "pull-the-plug": "node scripts/pull-the-plug.mjs",
+    "dashboard": "node scripts/dashboard.mjs",
+    "omega-cycle": "node scripts/omega-cycle.mjs",
+    "sonar": "node scripts/sonar-report.mjs",
+    "report": "node scripts/report.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
+  }
+}
