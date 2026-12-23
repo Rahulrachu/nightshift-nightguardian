@@ -62,9 +62,17 @@ export function triageSonarIssues(issues) {
 // Parse Sonar effort strings like "5min", "1h30min", "2h" into minutes.
 export function parseEffort(effort) {
   if (!effort) return null;
-  const h = /(\d+)h/.exec(effort), m = /(\d+)min/.exec(effort);
-  if (!h && !m) return null;
-  return (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0);
+  // Linear scan (no regex): read a number, then its unit, left to right.
+  const text = String(effort);
+  let total = 0, found = false, i = 0;
+  while (i < text.length) {
+    if (text[i] < '0' || text[i] > '9') { i++; continue; }
+    let value = 0;
+    while (i < text.length && text[i] >= '0' && text[i] <= '9') { value = value * 10 + (text.charCodeAt(i) - 48); i++; }
+    if (text.startsWith('min', i)) { total += value; found = true; i += 3; }
+    else if (text[i] === 'h') { total += value * 60; found = true; i++; }
+  }
+  return found ? total : null;
 }
 
 // Build the Tirion handoff packet: one precise fix task per approved issue,

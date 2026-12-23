@@ -86,6 +86,7 @@ An earlier shift on 2026-12-23 (10:30 IST) stopped early after 9 cycles (~1h20m,
   }
   }finally{ticking=false;}
 };
-tick(); setInterval(tick,intervalMs);
+const safeTick=()=>{ void tick().catch(e=>{ log({event:'cycle_error',error:String(e?.message??e).replace(/[\r\n]+/g,' ')}); }); };
+safeTick(); setInterval(safeTick,intervalMs);
 setInterval(()=>{ if(existsSync('runs/STOP')){ log({event:'stop_checkpoint',cycle}); process.exit(0);} },30000);
 process.on('SIGTERM',()=>{log({event:'sigterm_checkpoint',cycle});process.exit(0);});

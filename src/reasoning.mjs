@@ -83,14 +83,42 @@ export function classifyTestOutput(first, second = null) {
 export function docCoverage(text) {
   const lines = text.split('\n');
   const exportsFound = [], undocumented = [];
+  const isIdentStart = c => (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c === '_' || c === '$';
+  const isIdent = c => isIdentStart(c) || (c >= '0' && c <= '9');
+  // Linear token scan (no regex): export [async] function|const|let|class NAME
+  // or export { a, b as c }.
+  const exportNames = line => {
+    const t = line.trimStart();
+    if (!t.startsWith('export')) return null;
+    let rest = t.slice(6);
+    if (rest && !' \t{'.includes(rest[0])) return null;
+    rest = rest.trimStart();
+    if (rest.startsWith('{')) {
+      const end = rest.indexOf('}');
+      if (end <= 0) return null;
+      return rest.slice(1, end).split(',').map(part => {
+        const words = part.trim().replaceAll('\t',' ').split(' ').filter(Boolean);
+        return words.length ? words[words.length - 1] : '';
+      }).filter(Boolean);
+    }
+    const words = rest.replaceAll('\t',' ').split(' ').filter(Boolean);
+    let k = 0;
+    if (words[k] === 'async') k++;
+    if (!['function', 'const', 'let', 'class'].includes(words[k])) return null;
+    const raw = words[k + 1] ?? '';
+    let name = '';
+    for (const c of raw) { if (isIdent(c)) name += c; else break; }
+    return name && isIdentStart(name[0]) ? [name] : null;
+  };
   lines.forEach((line, i) => {
-    const m = /^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/.exec(line)
-      || /^export\s*\{([^}]+)\}/.exec(line);
-    if (!m) return;
-    const names = m[1].split(',').map(s => s.trim().split(/\s+as\s+/).pop()).filter(Boolean);
+    const names = exportNames(line);
+    if (!names) return;
     let j = i - 1, documented = false;
     while (j >= 0 && lines[j].trim() === '') j--;
-    if (j >= 0 && (/^\s*\/\//.test(lines[j]) || /^\s*\*\//.test(lines[j]) || /^\s*\*/.test(lines[j]))) documented = true;
+    if (j >= 0) {
+      const prev = lines[j].trimStart();
+      documented = prev.startsWith('//') || prev.startsWith('*/') || prev.startsWith('*');
+    }
     for (const name of names) {
       exportsFound.push(name);
       if (!documented) undocumented.push({ name, line: i + 1 });
