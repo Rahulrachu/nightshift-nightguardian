@@ -1,0 +1,150 @@
+=== NightGuardian: Omega + Tirion + SonarQube ===
+$ node scripts/sonar-report.mjs
+SonarQube gate: OK - 0 open issue(s) triaged for human approval
+Wrote runs/tirion-handoff.json + runs/sonar-evidence.json
+
+$ npm run omega-cycle
+
+> nightguardian-omega@1.0.0 omega-cycle
+> node scripts/omega-cycle.mjs
+
+(node:3498) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
+(Use `node --trace-warnings ...` to show where the warning was created)
+parked: status=waiting steps=scan -> secwatch -> sonarwatch -> fixer -> verify -> approve
+{
+  "ran_at": "2026-12-23T16:29:54.549Z",
+  "decision": "parked for human",
+  "parked_status": "waiting",
+  "final_status": "waiting",
+  "steps": [
+    "scan",
+    "secwatch",
+    "sonarwatch",
+    "fixer",
+    "verify",
+    "approve"
+  ],
+  "checkpoints": 6,
+  "sonar": {
+    "ok": true,
+    "gate": "OK",
+    "total": 0,
+    "triaged": [],
+    "tirion_tasks": 0
+  },
+  "output": {
+    "waiting": {
+      "kind": "approval",
+      "nodeId": "approve",
+      "reason": "A human approves every queued fix and Tirion PR. Nothing auto-applies or auto-merges, ever.",
+      "approvalId": "approve",
+      "input": {
+        "id": "tool_call_2342eb22-41b8-4bbc-8efd-d48afee180c6",
+        "name": "verify_queue",
+        "ok": true,
+        "content": {
+          "queue": [
+            {
+              "kind": "undocumented-export",
+              "file": "src/fixer.mjs",
+              "line": 34,
+              "name": "MAX_FIXES_PER_CYCLE",
+              "redacted": true,
+              "risk": 15,
+              "band": "low",
+              "confidence": 0.95,
+              "reasons": [
+                "base risk 15 for undocumented-export"
+              ],
+              "action": "queue-for-human-approval",
+              "auto_applied": false
+            },
+            {
+              "kind": "undocumented-export",
+              "file": "src/fixer.mjs",
+              "line": 35,
+              "name": "MAX_CHANGED_LINES",
+              "redacted": true,
+              "risk": 15,
+              "band": "low",
+              "confidence": 0.95,
+              "reasons": [
+                "base risk 15 for undocumented-export"
+              ],
+              "action": "queue-for-human-approval",
+              "auto_applied": false
+            },
+            {
+              "kind": "undocumented-export",
+              "file": "src/fixer.mjs",
+              "line": 36,
+              "name": "RULE_ALLOWLIST",
+              "redacted": true,
+              "risk": 15,
+              "band": "low",
+              "confidence": 0.95,
+              "reasons": [
+                "base risk 15 for undocumented-export"
+              ],
+              "action": "queue-for-human-approval",
+              "auto_applied": false
+            },
+            {
+              "kind": "undocumented-export",
+              "file": "src/fixer.mjs",
+              "line": 37,
+              "name": "isAllowlistedRule",
+              "redacted": true,
+              "risk": 15,
+              "band": "low",
+              "confidence": 0.95,
+              "reasons": [
+                "base risk 15 for undocumented-export"
+              ],
+              "action": "queue-for-human-approval",
+              "auto_applied": false
+            }
+          ],
+          "tests": {
+            "result": "pass",
+            "pass": 42,
+            "fail": 0,
+            "failing": [],
+            "decision": "no action needed",
+            "confidence": 0.99
+          },
+          "docs": {
+            "exports": 41,
+            "documented": 37,
+            "coverage_pct": 90.2
+          },
+          "auto_applied": 0,
+          "decision": "queued for human approval"
+        },
+        "metadata": {
+          "durationMs": 499
+        }
+      }
+    }
+  },
+  "auto_applied": 0
+}
+
+$ npm run judge
+
+> nightguardian-omega@1.0.0 judge
+> node scripts/judge.mjs
+
+NightGuardian judge test — sandbox: /tmp/nightguardian-judge-O6LFo2
+step done: scan
+step done: secwatch
+step done: sonarwatch
+--- SIGTERM after sonarwatch (pull the plug) ---
+killed by signal: SIGTERM
+step done: fixer
+step done: verify
+step done: approve
+step done: report
+Resumed at step fixer, 0 steps repeated ✓
+
+Gate: https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian

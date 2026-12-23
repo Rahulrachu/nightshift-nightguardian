@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-12-23T16:01:41.302Z",
+  "shift": {
+    "first_start_ist": "23/12/2026, 10:30:46 am",
+    "last_cycle_ist": "23/12/2026, 9:26:29 pm",
+    "cycles_completed": 36,
+    "auto_applied_total": 0
+  },
+  "quality_gate": {
+    "status": "Passed",
+    "open_issues": 4,
+    "fetched_at": "2026-12-23T15:56:53.249Z"
+  },
+  "tests": {
+    "last_result": "real_failure",
+    "suite": "31/31 passing (npm test, verified at build time)"
+  },
+  "sonar_issues_fixed": [
+    "package-lock.json committed (text:S8564)",
+    "Number.parseFloat/parseInt in src/run.mjs"
+  ],
+  "needs_you": [
+    {
+      "kind": "test_real_failure",
+      "summary": "Queued for human approval — nothing auto-applied",
+      "gate": "OK"
+    }
+  ],
+  "tirion_tasks": [
+    {
+      "issue_key": "AaKhZrM9vdg4iIuxBBOv",
+      "file": "package.json",
+      "line": null,
+      "priority": 75,
+      "prompt": "Fix SonarQube issue text:S8564 in package.json: \"Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bun.lockb, pnpm-lock.yaml or yarn.lock) is missing.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
+    },
+    {
+      "issue_key": "AaKixzSFXm27Fq3VeNc1",
+      "file": "src/run.mjs",
+      "line": 34,
+      "priority": 60,
+      "prompt": "Fix SonarQube issue javascript:S8786 in src/run.mjs line 34: \"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
+    },
+    {
+      "issue_key": "AaKixzSFXm27Fq3VeNc0",
+      "file": "src/run.mjs",
+      "line": 5,
+      "priority": 40,
+      "prompt": "Fix SonarQube issue javascript:S7773 in src/run.mjs line 5: \"Prefer `Number.parseFloat` over `parseFloat`.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
+    },
+    {
+      "issue_key": "AaKhZrMcvdg4iIuxBBOu",
+      "file": "src/run.mjs",
+      "line": 6,
+      "priority": 40,
+      "prompt": "Fix SonarQube issue javascript:S7773 in src/run.mjs line 6: \"Prefer `Number.parseInt` over `parseInt`.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
+    }
+  ],
+  "agents": [
+    {
+      "name": "TestMedic",
+      "decision": "failed twice - queued for human review, nothing auto-applied"
+    },
+    {
+      "name": "SecWatch",
+      "decision": "clean scan, no action"
+    },
+    {
+      "name": "DocSmith",
+      "decision": "all exports documented"
+    },
+    {
+      "name": "Reporter",
+      "decision": "morning report updated, approval queue held for human"
+    }
+  ],
+  "pull_the_plug": [
+    {
+      "event": "sigterm_checkpoint",
+      "cycle": 25,
+      "ist": "23/12/2026, 7:46:07 pm"
+    }
+  ],
+  "omega": {
+    "parked_status": "waiting",
+    "final_status": "succeeded",
+    "steps": [
+      "scan",
+      "secwatch",
+      "sonarwatch",
+      "docsmith",
+      "verify",
+      "approve",
+      "approve",
+      "report"
+    ],
+    "checkpoints": 4
+  },
+  "what_went_wrong": [
+    "No verified Tirion session captured — Tirion handoff packet is ready, a session is not claimed.",
+    "Omega steps are tool steps (no model key), so no LLM agent step is claimed.",
+    "Morning shift 2026-12-23 stopped early after 9 cycles; partial log preserved in runs/audit-partial-morning.jsonl.",
+    "One cycle logged a transient test real_failure while code was being edited mid-shift; suite passes 31/31 on re-run."
+  ],
+  "links": {
+    "repo": "https://github.com/Rahulrachu/nightshift-nightguardian",
+    "sonar": "https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian",
+    "log": "runs/audit.jsonl"
+  }
+}
