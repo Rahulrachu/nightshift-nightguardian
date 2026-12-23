@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NightGuardian — Morning Report</title>
+<style>
+:root{--bg:#fafafa;--surface:#fff;--text:#171717;--muted:#525252;--border:#e5e5e5;--accent:#166534;--amber:#92400e;--red:#991b1b}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0a0a;--surface:#171717;--text:#f5f5f5;--muted:#a3a3a3;--border:#262626;--accent:#4ade80;--amber:#fbbf24;--red:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+.wrap{max-width:1100px;margin:auto;padding:32px 20px 64px}
+h1{font-size:32px;letter-spacing:-.02em;margin:0 0 8px}h2{font-size:18px;margin:32px 0 12px}
+.sub,.muted{color:var(--muted)}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.tile,.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+.k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.v{font-size:26px;font-weight:700;margin-top:6px}
+.green{color:var(--accent)}.amber{color:var(--amber)}.red{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--border)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+pre{overflow:auto;max-height:360px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px}
+a{color:inherit}li{margin:6px 0}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}h1{font-size:26px}}
+</style></head><body><main class="wrap">
+<h1>Good morning. Here's your night shift.</h1>
+<p class="sub">37 cycles · first start 23/12/2026, 10:30:46 am · last cycle 23/12/2026, 9:36:29 pm · auto-applied 0</p>
+<div class="tiles">
+<div class="tile"><div class="k">Quality gate</div><div class="v red">Failed</div><div class="muted">7 open issues triaged</div></div>
+<div class="tile"><div class="k">Tests</div><div class="v">pass</div><div class="muted">TestMedic, rerun flaky vs real</div></div>
+<div class="tile"><div class="k">Tirion PRs</div><div class="v">0</div><div class="muted">none opened — not faked</div></div>
+<div class="tile"><div class="k">Needs you</div><div class="v amber">0</div><div class="muted">approval queue · auto-applied 0</div></div>
+</div>
+<h2>Needs you</h2><div class="card">Nothing waiting.</div>
+<h2>Tirion fixes</h2><div class="card"><p>No Fixer attempts in the last cycle. Tirion had no model provider configured tonight; the Fixer logs tirion_unavailable and skips.</p></div>
+<h2>What each agent did</h2><div class="card"><table><tr><td><strong>TestMedic</strong></td><td>no action needed</td></tr><tr><td><strong>SecWatch</strong></td><td>clean scan, no action</td></tr><tr><td><strong>DocSmith</strong></td><td>all exports documented</td></tr><tr><td><strong>Reporter</strong></td><td>morning report updated, approval queue held for human</td></tr></table></div>
+<h2>Pull the plug</h2><div class="card"><p>23/12/2026, 7:46:07 pm — sigterm_checkpoint at cycle 25</p><p>Demo: killed after sonarwatch, resumed at fixer, repeated steps 0.</p></div>
+<h2>What went wrong</h2><div class="card"><ul><li>Tirion CLI is installed but no model provider was configured tonight, so no verified Tirion session or Tirion-authored fix is claimed; the Fixer logs tirion_unavailable and skips.</li><li>Omega steps are tool steps (no model key), so no LLM agent step is claimed.</li><li>The 6-hour log from 2026-12-23 17:12 IST ran on the previous version; Tirion-in-the-loop (Fixer step) was added after it started.</li><li>Morning shift 2026-12-23 stopped early after 9 cycles; partial log preserved in runs/audit-partial-morning.jsonl.</li></ul></div>
+<h2>Evidence</h2><div class="card"><p><a href="https://github.com/Rahulrachu/nightshift-nightguardian">GitHub repo</a> · <a href="https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian">SonarQube Cloud</a> · <code>runs/audit.jsonl</code> · <code>runs/morning-report.md</code></p></div>
+<p class="muted">NightGuardian · WeMakeDevs Night Shift (Sonar × Future AGI) · generated 2026-12-23T16:15:31.605Z</p>
+</main></body></html>
