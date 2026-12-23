@@ -1,73 +1,45 @@
 {
-  "generated_at": "2026-12-23T16:01:41.302Z",
+  "generated_at": "2026-12-23T17:09:22.143Z",
   "shift": {
     "first_start_ist": "23/12/2026, 10:30:46 am",
-    "last_cycle_ist": "23/12/2026, 9:26:29 pm",
-    "cycles_completed": 36,
+    "last_cycle_ist": "23/12/2026, 10:32:23 pm",
+    "cycles_completed": 43,
     "auto_applied_total": 0
   },
   "quality_gate": {
     "status": "Passed",
-    "open_issues": 4,
-    "fetched_at": "2026-12-23T15:56:53.249Z"
+    "gate": "OK",
+    "open_issues": 0,
+    "fetched_at": "2026-12-23T16:30:01.345Z"
   },
   "tests": {
-    "last_result": "real_failure",
-    "suite": "31/31 passing (npm test, verified at build time)"
+    "last_result": "pass",
+    "suite": "npm test (see README for current count)"
   },
-  "sonar_issues_fixed": [
-    "package-lock.json committed (text:S8564)",
-    "Number.parseFloat/parseInt in src/run.mjs"
-  ],
-  "needs_you": [
-    {
-      "kind": "test_real_failure",
-      "summary": "Queued for human approval — nothing auto-applied",
-      "gate": "OK"
-    }
-  ],
-  "tirion_tasks": [
-    {
-      "issue_key": "AaKhZrM9vdg4iIuxBBOv",
-      "file": "package.json",
-      "line": null,
-      "priority": 75,
-      "prompt": "Fix SonarQube issue text:S8564 in package.json: \"Dependency versions are not predictable if the lock file (package-lock.json, npm-shrinkwrap.json, bun.lock, bun.lockb, pnpm-lock.yaml or yarn.lock) is missing.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
-    },
-    {
-      "issue_key": "AaKixzSFXm27Fq3VeNc1",
-      "file": "src/run.mjs",
-      "line": 34,
-      "priority": 60,
-      "prompt": "Fix SonarQube issue javascript:S8786 in src/run.mjs line 34: \"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
-    },
-    {
-      "issue_key": "AaKixzSFXm27Fq3VeNc0",
-      "file": "src/run.mjs",
-      "line": 5,
-      "priority": 40,
-      "prompt": "Fix SonarQube issue javascript:S7773 in src/run.mjs line 5: \"Prefer `Number.parseFloat` over `parseFloat`.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
-    },
-    {
-      "issue_key": "AaKhZrMcvdg4iIuxBBOu",
-      "file": "src/run.mjs",
-      "line": 6,
-      "priority": 40,
-      "prompt": "Fix SonarQube issue javascript:S7773 in src/run.mjs line 6: \"Prefer `Number.parseInt` over `parseInt`.\". Make the smallest safe change, keep tests green, do not weaken the quality gate."
-    }
-  ],
+  "tirion_fixes": [],
+  "tirion_prs": [],
+  "needs_you": [],
+  "tirion_tasks": [],
   "agents": [
     {
       "name": "TestMedic",
-      "decision": "failed twice - queued for human review, nothing auto-applied"
+      "decision": "no action needed"
     },
     {
       "name": "SecWatch",
-      "decision": "clean scan, no action"
+      "decision": ""
+    },
+    {
+      "name": "SonarWatch",
+      "decision": "quality gate PASSED, 0 open issue(s) triaged for human approval"
+    },
+    {
+      "name": "Fixer",
+      "decision": "no Tirion PR this cycle (see results/skipped reasons)"
     },
     {
       "name": "DocSmith",
-      "decision": "all exports documented"
+      "decision": ""
     },
     {
       "name": "Reporter",
@@ -78,33 +50,53 @@
     {
       "event": "sigterm_checkpoint",
       "cycle": 25,
-      "ist": "23/12/2026, 7:46:07 pm"
+      "ist": "23/12/2026, 7:46:07 pm",
+      "step": null
+    },
+    {
+      "event": "sigterm_checkpoint",
+      "cycle": 38,
+      "ist": "23/12/2026, 9:51:39 pm",
+      "step": null
+    },
+    {
+      "event": "resumed",
+      "cycle": 38,
+      "ist": "23/12/2026, 9:52:21 pm",
+      "step": "approve"
     }
   ],
   "omega": {
     "parked_status": "waiting",
-    "final_status": "succeeded",
+    "final_status": "waiting",
     "steps": [
       "scan",
       "secwatch",
       "sonarwatch",
-      "docsmith",
+      "fixer",
       "verify",
-      "approve",
-      "approve",
-      "report"
+      "approve"
     ],
-    "checkpoints": 4
+    "checkpoints": 6
+  },
+  "demo": {
+    "killed_after": "sonarwatch",
+    "resumed_at": "fixer",
+    "repeated_steps": 0,
+    "pr_opened": false
   },
   "what_went_wrong": [
-    "No verified Tirion session captured — Tirion handoff packet is ready, a session is not claimed.",
-    "Omega steps are tool steps (no model key), so no LLM agent step is claimed.",
-    "Morning shift 2026-12-23 stopped early after 9 cycles; partial log preserved in runs/audit-partial-morning.jsonl.",
-    "One cycle logged a transient test real_failure while code was being edited mid-shift; suite passes 31/31 on re-run."
+    "Tirion provider gap: for most of 2026-12-23 the Tirion CLI had no model provider configured, so the Fixer logged tirion_unavailable and skipped; Copilot sign-in (gpt-4.1) fixed it that evening and Tirion then fixed 3 Sonar issues (runs/tirion/sonar-fix-session.log).",
+    "Red gate: after the Omega/Fixer upload SonarQube reported gate ERROR (7 issues, then 3); fixes are in code and the gate only counts green after upload + re-analysis — see Quality gate above for the latest fetched status.",
+    "Morning shift 2026-12-23 stopped early after 9 cycles (~1h20m, no shift_end); partial log preserved in runs/audit-partial-morning.jsonl.",
+    "The 6-hour log from 2026-12-23 17:12 IST ran on the previous version; Tirion-in-the-loop (Fixer step) was added after it started.",
+    "Omega steps are tool steps, so no LLM agent step is claimed for the crew itself."
   ],
   "links": {
     "repo": "https://github.com/Rahulrachu/nightshift-nightguardian",
     "sonar": "https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian",
-    "log": "runs/audit.jsonl"
-  }
+    "log": "runs/audit.jsonl",
+    "report": "runs/morning-report.md"
+  },
+  "opening_line": "Fixed 3 Sonar issues with Tirion, 0 PRs need you, gate passed, crashed once and recovered (pull-the-plug resume, 0 steps repeated)."
 }
