@@ -31,9 +31,27 @@ export const GUARDRAILS = Object.freeze({
     'Web:S5256','Web:InputWithoutLabelCheck','css:S4649','css:S4666',
   ]),
 });
+/**
+ * Maximum number of fixes that Fixer may hand to Tirion in one cycle (hard cap: 2).
+ * Ensures only a small, safe number of unattended fixes per run.
+ */
 export const MAX_FIXES_PER_CYCLE = GUARDRAILS.maxFixesPerCycle;
+/**
+ * Maximum number of changed lines allowed for a single fix (hard cap: 40 lines).
+ * Fixes exceeding this are skipped and logged to reduce risk.
+ */
 export const MAX_CHANGED_LINES = GUARDRAILS.maxChangedLines;
+/**
+ * Frozen allowlist of rule keys Fixer may hand to Tirion unattended.
+ * Only issues matching these rules are eligible for automatic fixes.
+ */
 export const RULE_ALLOWLIST = GUARDRAILS.ruleAllowlist;
+/**
+ * Checks if a Sonar rule is in the allowlist. Defaults to RULE_ALLOWLIST if not specified.
+ * @param {string} rule - The Sonar rule key to check.
+ * @param {string[]} [allowlist=RULE_ALLOWLIST] - The list of allowed rule keys.
+ * @returns {boolean} True if the rule is allowlisted, false otherwise.
+ */
 export function isAllowlistedRule(rule, allowlist = RULE_ALLOWLIST) {
   return allowlist.includes(rule);
 }
