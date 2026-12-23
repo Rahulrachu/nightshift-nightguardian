@@ -1,0 +1,29 @@
+{
+  "ran_at": "2026-12-23T16:15:19.047Z",
+  "sandbox": "/tmp/nightguardian-demo-xs7otf",
+  "omega_steps": [
+    "scan",
+    "secwatch",
+    "sonarwatch",
+    "fixer",
+    "verify",
+    "approve"
+  ],
+  "omega_status": "waiting",
+  "sonar_gate": "ERROR",
+  "sonar_open_issues": 1,
+  "fixer_attempted": 0,
+  "fixer_results": [],
+  "fixer_skipped": [
+    {
+      "issue_key": "AaKjqFnULMAUlUmGX-Sk",
+      "rule": "jssecurity:S8707",
+      "reason": "not eligible: MAJOR/VULNERABILITY (only MINOR/INFO CODE_SMELL)"
+    }
+  ],
+  "pr_opened": false,
+  "killed_after": "sonarwatch",
+  "resumed_at": "fixer",
+  "repeated_steps": 0,
+  "auto_applied": 0
+}
