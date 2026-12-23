@@ -3,7 +3,7 @@
 **Fixed 3 Sonar issues with Tirion, 0 PRs need you, gate passed, crashed once and recovered (pull-the-plug resume, 0 steps repeated).**
 
 ## Shift summary
-- Cycles completed: 43 (first start 23/12/2026, 10:30:46 am, last cycle 23/12/2026, 10:32:23 pm)
+- Cycles completed: 48 (first start 23/12/2026, 10:30:46 am, last cycle 23/12/2026, 11:22:23 pm)
 - Auto-applied changes: 0 (ever)
 - Workflow: scan -> secwatch -> sonarwatch -> fixer (Tirion) -> verify -> approve -> report, through Omega
 
@@ -36,7 +36,7 @@
 - Tirion provider gap: for most of 2026-12-23 the Tirion CLI had no model provider configured, so the Fixer logged tirion_unavailable and skipped; Copilot sign-in (gpt-4.1) fixed it that evening and Tirion then fixed 3 Sonar issues (runs/tirion/sonar-fix-session.log).
 - Red gate: after the Omega/Fixer upload SonarQube reported gate ERROR (7 issues, then 3); fixes are in code and the gate only counts green after upload + re-analysis — see Quality gate above for the latest fetched status.
 - Morning shift 2026-12-23 stopped early after 9 cycles (~1h20m, no shift_end); partial log preserved in runs/audit-partial-morning.jsonl.
-- Evening shift 5:12-11:12pm IST had deliberate pull-the-plug restarts 7:46 and 9:52pm, longest untouched ~2.5h, not 6 untouched hours; Tirion-in-the-loop added after it started.
+- Evening shift 5:12-11:22pm IST (48 cycles total, shift_end logged) had deliberate pull-the-plug restarts 7:46 and 9:52pm, longest untouched ~2.5h, not 6 untouched hours; Tirion-in-the-loop added after it started.
 - Omega steps are tool steps, so no LLM agent step is claimed for the crew itself.
 
 ## Evidence
