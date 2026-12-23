@@ -1,0 +1,78 @@
+{
+  "omega": "@future-agi/omega-core",
+  "validated_at": "2026-12-23T11:44:22.730Z",
+  "workflow": {
+    "id": "nightguardian",
+    "name": "NightGuardian",
+    "entryNodeIds": [
+      "scan"
+    ],
+    "outputNodeId": "final",
+    "nodes": [
+      {
+        "id": "scan",
+        "kind": "input"
+      },
+      {
+        "id": "testmedic",
+        "kind": "decision"
+      },
+      {
+        "id": "secwatch",
+        "kind": "decision"
+      },
+      {
+        "id": "docsmith",
+        "kind": "decision"
+      },
+      {
+        "id": "verify",
+        "kind": "decision"
+      },
+      {
+        "id": "report",
+        "kind": "decision"
+      },
+      {
+        "id": "final",
+        "kind": "output",
+        "label": "Output",
+        "config": {
+          "inputFrom": "nodes.report"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "scan-testmedic",
+        "source": "scan",
+        "target": "testmedic"
+      },
+      {
+        "id": "testmedic-secwatch",
+        "source": "testmedic",
+        "target": "secwatch"
+      },
+      {
+        "id": "secwatch-docsmith",
+        "source": "secwatch",
+        "target": "docsmith"
+      },
+      {
+        "id": "docsmith-verify",
+        "source": "docsmith",
+        "target": "verify"
+      },
+      {
+        "id": "verify-report",
+        "source": "verify",
+        "target": "report"
+      },
+      {
+        "id": "report-final",
+        "source": "report",
+        "target": "final"
+      }
+    ]
+  }
+}
