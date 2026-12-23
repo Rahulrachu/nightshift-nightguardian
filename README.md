@@ -8,7 +8,7 @@
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=Rahulrachu_nightshift-nightguardian&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=Rahulrachu_nightshift-nightguardian)
 
 
-**4 Omega agents fix SonarQube issues overnight with Tirion. Nothing merges until the gate passes.**
+**6 Omega agents fix SonarQube issues overnight with Tirion. Nothing merges until the gate passes.**
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
 
 | Cycles | Auto-applied | Tests | SonarQube gate |
 |---|---|---|---|
-| 35+ logged, 10-min cycles | **0** in every cycle | **42/42 passing** | See honest status below |
+| 35+ logged, 10-min cycles | **0** in every cycle | **42/42 passing** | **Passed** on main (0 open issues, 2026-12-23 22:30 IST) |
 
 ```bash
 npm run judge       # judge test: start, kill mid-step, restart -> Resumed at step fixer, 0 steps repeated ✓
@@ -52,12 +52,12 @@ changed lines per fix (larger skipped + logged), auto-rollback deletes the
 branch on tests/gate failure, PR only if gate OK, never auto-merge.
 Nightly GitHub Action: `.github/workflows/nightly.yml` (00:00 IST + manual).
 
-Dashboard features: live agent cards, replay scrubber over the real audit log, cycle chart, latest-cycle table, and an honest-limits panel. Demo video: `docs/nightguardian-demo-v2.mp4` (90s).
+Dashboard features: live agent cards, replay scrubber over the real audit log, cycle chart, latest-cycle table, and an honest-limits panel. Demo video: `docs/nightguardian-demo-v4.mp4`.
 
 
 Built for WeMakeDevs **Night Shift** (Sonar × Future AGI), 17–23 Dec 2026. Solo entry, Rahul S R.
 
-A 4-agent crew that works unattended for 6 hours: **TestMedic** (runs the test suite each cycle, reruns once to classify flaky vs real failures *with failing test names*), **SecWatch** (13 secret/unsafe patterns + high-entropy heuristic, findings redacted with line numbers), **SonarWatch** (reads SonarQube Cloud issues live, triages with explained priority scores, builds a Tirion handoff packet), **DocSmith** (documented-export coverage by name), **Reporter** (morning report + scored human approval queue — nothing ever auto-applies). A reasoning layer (`src/reasoning.mjs`) correlates findings across agents: same-file corroboration and Sonar agreement raise risk, test fixtures lower it, and every queued item carries its evidence and reasons. Pull-the-plug kill switch (`runs/STOP` / SIGTERM) checkpoints to `runs/audit.jsonl`; a restart resumes cycle numbering from the checkpoint instead of restarting from zero. All timestamps are real — no fake, backdated or padded logs.
+A 6-agent crew (plus the Tirion-backed **Fixer**) that works unattended for 6 hours: **TestMedic** (runs the test suite each cycle, reruns once to classify flaky vs real failures *with failing test names*), **SecWatch** (13 secret/unsafe patterns + high-entropy heuristic, findings redacted with line numbers), **SonarWatch** (reads SonarQube Cloud issues live, triages with explained priority scores, builds a Tirion handoff packet), **DocSmith** (documented-export coverage by name), **Reporter** (morning report + scored human approval queue — nothing ever auto-applies). A reasoning layer (`src/reasoning.mjs`) correlates findings across agents: same-file corroboration and Sonar agreement raise risk, test fixtures lower it, and every queued item carries its evidence and reasons. Pull-the-plug kill switch (`runs/STOP` / SIGTERM) checkpoints to `runs/audit.jsonl`; a restart resumes cycle numbering from the checkpoint instead of restarting from zero. All timestamps are real — no fake, backdated or padded logs.
 
 ## Run
 
@@ -102,9 +102,9 @@ gate **ERROR** with 7 open issues (S9383 promise handling, S8707 path
 traversal, 3x S8786 regex backtracking, 2x S5145 log injection). All 7 are
 fixed in code (void+catch tick, runs/-only log path validation, linear-scan
 parsers replacing the flagged regexes, allowlisted/numeric-only console
-output) with regression tests — 42/42 passing locally. The gate only counts
-as passed again once this code is uploaded and SonarQube re-analyses main;
-until then we do not claim a green gate. Each cycle writes `runs/tirion-handoff.json`: one precise fix
+output) with regression tests — 42/42 passing locally. After upload and
+re-analysis of main (2026-12-23 ~22:30 IST) the quality gate is **OK** with
+0 open issues. Each cycle writes `runs/tirion-handoff.json`: one precise fix
 task per issue for **Tirion** (Sonar's coding agent), with the merge rule
 *no change merges until the quality gate passes again*. The Fixer (`src/fixer.mjs`) is now inside the Omega loop: branch
 `nightguardian/<issue_key>`, `tirion --prompt ...` (10-min timeout, output
@@ -135,7 +135,6 @@ Run it: `npm run sonar`.
 - Dashboard (clean editorial, light/dark): `docs/report/index.html` — serve repo root with `npm run dashboard`, open http://localhost:8790/docs/report/
 - `npm run report` rebuilds `runs/report.json` from the real audit log + evidence.
 - `npm run demo` proves pull-the-plug resume in a sandbox (killed after sonarwatch, resumes at fixer, 0 repeated steps) without touching the real log.
-- PR packet: `docs/PR_EVIDENCE.md` + `runs/pr-evidence.json` — prepared, not claimed opened; merge only if Sonar gate passes, human approval, never auto-merge.
 - Demo script (3:00): `docs/DEMO_V3_SCRIPT.md`. AI tools used: Tirion by Sonar (main fixer; Copilot gpt-4.1 session log in runs/tirion/), Omega (@future-agi), SonarQube Cloud, Muse (build assistance).
 - `.env.example` lists SONAR_TOKEN and optional model keys. No secrets committed.
 
