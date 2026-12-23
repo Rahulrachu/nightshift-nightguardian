@@ -16,7 +16,8 @@
     "omega-cycle": "node scripts/omega-cycle.mjs",
     "sonar": "node scripts/sonar-report.mjs",
     "report": "node scripts/report.mjs",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "judge": "node scripts/judge.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.9.0",
