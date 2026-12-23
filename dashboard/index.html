@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NightGuardian — Omega Night Crew</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b14;color:#e8eefc}
+.bg{position:fixed;inset:0;background:radial-gradient(900px 500px at 15% -10%,#1d4ed866,transparent),radial-gradient(800px 500px at 90% 0,#7c3aed55,transparent),radial-gradient(700px 600px at 50% 110%,#0ea5e944,transparent);z-index:-1}
+.wrap{max-width:1240px;margin:auto;padding:28px 22px 60px}
+header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.logo{display:flex;gap:16px;align-items:center}.moon{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#38bdf8,#818cf8,#c084fc);display:grid;place-items:center;font-size:30px;box-shadow:0 12px 40px #38bdf855}
+h1{margin:0;font-size:42px;letter-spacing:-1.5px}h1 span{background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;color:transparent}
+.sub{color:#9fb0cc;margin-top:6px;font-size:17px}.pill{border:1px solid #ffffff2a;background:#ffffff12;border-radius:999px;padding:9px 14px;font-size:13px}
+.live{color:#4ade80}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}
+.card{background:linear-gradient(160deg,#ffffff14,#ffffff08);border:1px solid #ffffff1f;border-radius:20px;padding:20px;backdrop-filter:blur(12px);box-shadow:0 18px 50px #0006}
+.k{font-size:12px;letter-spacing:.14em;color:#93a7c9;text-transform:uppercase}.v{font-size:38px;font-weight:800;margin:8px 0 4px}.d{color:#9fb0cc;font-size:14px;line-height:1.45}
+.agents{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.agent .icon{font-size:28px}.agent h3{margin:10px 0 6px;font-size:20px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}.ok{background:#14532d;color:#86efac}.warn{background:#713f12;color:#fde68a}.info{background:#1e3a8a;color:#bfdbfe}
+section{margin-top:22px}h2{font-size:24px;margin:0 0 14px;letter-spacing:-.5px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.node{background:#0f1b31;border:1px solid #38bdf855;padding:12px 16px;border-radius:14px;font-weight:700}.arrow{color:#38bdf8;font-size:20px}
+canvas{width:100%;height:220px;display:block}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}button{background:linear-gradient(90deg,#0284c7,#7c3aed);color:white;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer}
+input[type=range]{flex:1;accent-color:#38bdf8}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ffffff14}th{color:#93a7c9}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.honest{border-color:#f59e0b66}.honest li{margin:9px 0;color:#dbe7ff;line-height:1.5}
+footer{color:#7d90b5;margin-top:28px;font-size:13px;line-height:1.6}a{color:#7dd3fc}
+@media(max-width:900px){.grid,.agents,.two{grid-template-columns:1fr 1fr}}@media(max-width:560px){.grid,.agents,.two{grid-template-columns:1fr}h1{font-size:34px}}
+</style></head><body><div class="bg"></div><div class="wrap">
+<header><div class="logo"><div class="moon">🌙</div><div><h1>Night<span>Guardian</span></h1><div class="sub">Four AI agents. One unattended night shift. Zero auto-applied changes.</div></div></div>
+<div class="pill"><span class="live">●</span> <span id="status">Loading real audit log…</span></div></header>
+
+<div class="grid">
+<div class="card"><div class="k">Cycles completed</div><div class="v" id="cycles">—</div><div class="d" id="cycleDetail">10-minute cycles, real timestamps</div></div>
+<div class="card"><div class="k">Auto-applied</div><div class="v" style="color:#4ade80">0</div><div class="d">Every finding waits for human approval. Always.</div></div>
+<div class="card"><div class="k">Tests (TestMedic)</div><div class="v" id="tests">—</div><div class="d">Rerun once: flaky vs real failure classification</div></div>
+<div class="card"><div class="k">SonarQube gate</div><div class="v" style="color:#4ade80">Passed ✓</div><div class="d">Sonar way, on main — unweakened</div></div>
+</div>
+
+<section><h2>The night crew</h2><div class="agents" id="agents"></div></section>
+
+<section class="card"><h2>Omega workflow — real execution</h2>
+<div class="flow"><span class="node">scan</span><span class="arrow">→</span><span class="node">TestMedic</span><span class="arrow">→</span><span class="node">SecWatch</span><span class="arrow">→</span><span class="node">DocSmith</span><span class="arrow">→</span><span class="node">verify</span><span class="arrow">→</span><span class="node">report</span></div>
+<p class="d">Crew cycle runs as Omega tool steps (secwatch → sonarwatch → fixer (Tirion) → verify), parks at approvalStep for a human, checkpoints to disk every superstep — evidence in <code>runs/omega-cycle-evidence.json</code>. SonarWatch reads SonarQube live and writes a Tirion handoff packet.</p></section>
+
+<section class="card"><h2>Replay the real shift</h2>
+<div class="controls"><button id="play">▶ Replay cycles</button><input type="range" id="scrub" min="0" max="0" value="0"><strong id="scrubLabel">—</strong></div>
+<canvas id="chart" width="1160" height="220"></canvas>
+<p class="d">Each bar = one real 10-minute cycle from <code>runs/audit.jsonl</code>. Height = files scanned. Green = tests pass. The gap is the real SIGTERM checkpoint — the crew resumed, it did not restart from zero.</p></section>
+
+<div class="two">
+<section class="card"><h2>Latest cycles</h2><table><thead><tr><th>Time (IST)</th><th>Cycle</th><th>Files</th><th>Findings</th><th>Tests</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section class="card honest"><h2>Honest limits</h2><ul>
+<li>Omega tool steps execute the real agents and park for human approval; no LLM agent step claimed (no model key). The 6-hour timer schedules cycles.</li>
+<li>No verified Tirion session captured — not claimed. Verified: live Sonar read + triage, Tirion packet, passed quality gate.</li>
+<li>First morning shift stopped early (9 cycles). Log preserved, not hidden.</li>
+<li>Nothing is ever auto-applied: <b>auto_applied: 0</b> in every cycle.</li></ul></section>
+</div>
+<footer>NightGuardian · WeMakeDevs Night Shift (Sonar × Future AGI) · Solo entry, Rahul S R · <a href="https://github.com/Rahulrachu/nightshift-nightguardian">GitHub</a> · <a href="https://sonarcloud.io/project/overview?id=Rahulrachu_nightshift-nightguardian">SonarQube Cloud</a><br>Dashboard reads <code>runs/audit.jsonl</code> live when served from the repo root (<code>npm run dashboard</code>).</footer>
+</div>
+<script>
+const CREW=[["🧪","TestMedic","Runs the suite each cycle, reruns once to classify flaky vs real."],["🛡️","SecWatch","Secret & unsafe-pattern scan. Findings redacted, never exposed."],["📝","DocSmith","Finds undocumented exports before they become tribal knowledge."],["🌅","Reporter","Morning report + human approval queue. Nothing auto-applies."]];
+let cycles=[],timer=null;
+const $=id=>document.getElementById(id);
+function renderAgents(last){$("agents").innerHTML=CREW.map(([i,n,j],x)=>{
+ const a=last?.agents?.[n]; let b='<span class="badge info">on shift</span>',extra=j;
+ if(n==="TestMedic"&&a){b=`<span class="badge ${a.result==="pass"?"ok":"warn"}">${a.result} · ${a.pass??"-"} pass / ${a.fail??"-"} fail</span>`}
+ if(n==="SecWatch"&&a){b=`<span class="badge ${a.findings?"warn":"ok"}">${a.findings} findings</span>`}
+ if(n==="DocSmith"&&a){b=`<span class="badge ${a.exports>a.documented?"warn":"ok"}">${a.documented}/${a.exports} documented</span>`}
+ if(n==="Reporter"){b='<span class="badge ok">queue held for human</span>'}
+ return `<div class="card agent"><div class="icon">${i}</div><h3>${n}</h3><p class="d">${extra}</p>${b}</div>`}).join("")}
+function draw(upto){const c=$("chart"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ const max=Math.max(...cycles.map(e=>e.files_scanned||1),1),bw=c.width/Math.max(cycles.length,1);
+ cycles.forEach((e,i)=>{const h=30+150*(e.files_scanned/max);x.fillStyle=i<=upto?(e.agents?.TestMedic?.result==="pass"||!e.agents?"#38bdf8":"#f59e0b"):"#ffffff22";
+  x.beginPath();x.roundRect(i*bw+3,c.height-h-28,bw-6,h,6);x.fill();
+  if(i%5===0){x.fillStyle="#93a7c9";x.font="13px system-ui";x.fillText(e.cycle,i*bw+4,c.height-8)}})}
+function show(i){if(!cycles.length)return;const e=cycles[i];$("scrub").value=i;$("scrubLabel").textContent=`Cycle ${e.cycle} · ${e.ist}`;renderAgents(e);draw(i)}
+async function load(){try{const t=await (await fetch("../runs/audit.jsonl?"+Date.now())).text();
+ const ev=t.trim().split("\n").map(l=>JSON.parse(l));cycles=ev.filter(e=>e.event==="cycle");
+ const last=cycles[cycles.length-1];$("cycles").textContent=last.cycle;
+ $("cycleDetail").textContent=`Last cycle ${last.ist} IST · ${cycles.length} logged cycles`;
+ const tm=last.agents?.TestMedic;$("tests").textContent=tm?`${tm.pass} / ${tm.pass+tm.fail}`:"—";
+ $("status").textContent="Live from runs/audit.jsonl · updated "+new Date().toLocaleTimeString("en-IN");
+ $("scrub").max=cycles.length-1;
+ $("rows").innerHTML=cycles.slice(-8).reverse().map(e=>`<tr><td>${e.ist}</td><td>${e.cycle}</td><td>${e.files_scanned}</td><td>${e.findings}</td><td>${e.agents?.TestMedic?.result||"—"}</td></tr>`).join("");
+ show(cycles.length-1);
+}catch(err){$("status").textContent="Serve from repo root: npm run dashboard";renderAgents(null)}}
+$("scrub").oninput=e=>show(+e.target.value);
+$("play").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("play").textContent="▶ Replay cycles";return}
+ let i=0;$("play").textContent="⏸ Pause";timer=setInterval(()=>{show(i++);if(i>=cycles.length){clearInterval(timer);timer=null;$("play").textContent="▶ Replay cycles"}},450)};
+load();setInterval(load,30000);
+</script></body></html>
